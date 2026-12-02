@@ -21,19 +21,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: left-aligned editorial column on a peacock-ink ground (periwinkle in the light theme); one moving thing,
+/* Layout idea: left-aligned editorial column on a peacock-ink ground (mist blue with navy ink in the light theme); one moving thing,
    a band of strands that starts scattered and converges, echoed in the timeline line. */
 :root {
-  --bg: #e4e5fa;            /* periwinkle */
-  --surface: #f5f5fe;
-  --text: #181a3d;          /* indigo ink */
-  --muted: #4c5079;
-  --line: rgba(24, 26, 61, .17);
+  --bg: #f2f5f9;            /* mist blue */
+  --surface: #ffffff;
+  --text: #10233b;          /* navy ink */
+  --muted: #4b5c72;
+  --line: rgba(16, 35, 59, .15);
   --accent: #f3b33d;        /* marigold, used as a fill */
   --accent-ink: #8a4f00;    /* marigold as readable text */
-  --on-accent: #181a3d;
-  --strand-b: #5a54c9;
-  --circuit-spark: #4a4fd8;
+  --on-accent: #10233b;
+  --strand-b: #1f6f8c;
+  --circuit-spark: #2c6fd1;
   --font-display: "Young Serif", "Iowan Old Style", Georgia, serif;
   --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
   --wrap: 68rem;
@@ -300,7 +300,7 @@ li { list-style: none; }
 .project h3 { font-size: 1.45rem; }
 .project .where { font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
 .project p { color: var(--muted); max-width: 42rem; }
-.project-video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .85rem; background: #000; margin-bottom: .55rem; }
+.project-video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .85rem; background: #000; margin-bottom: .55rem; box-shadow: 0 0 0 1px var(--line); }
 .project .proof { justify-self: start; }
 .tags { display: flex; flex-wrap: wrap; gap: .45rem; }
 .tags li { font-size: .9rem; font-weight: 500; padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); }
