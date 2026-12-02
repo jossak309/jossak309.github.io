@@ -33,7 +33,6 @@
   --accent-ink: #8a4f00;    /* marigold as readable text */
   --on-accent: #10282c;
   --strand-b: #1f8f86;
-  --circuit-trace: rgba(36, 104, 178, .4);
   --circuit-spark: #2a7fd0;
   --font-display: "Young Serif", "Iowan Old Style", Georgia, serif;
   --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -52,13 +51,11 @@
     --accent-ink: #f3b33d;
     --on-accent: #10282c;
     --strand-b: #7fd6c8;
-    --circuit-trace: rgba(128, 186, 255, .42);
     --circuit-spark: #8fd0ff;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --circuit-trace: rgba(128, 186, 255, .42);
   --circuit-spark: #8fd0ff;
   --bg: #0c2226;
   --surface: #12303a;
@@ -183,28 +180,7 @@ li { list-style: none; }
 .hero h1 > span { overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .hero .lede { margin-top: 1.5rem; max-width: 34rem; color: var(--muted); font-size: 1.125rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
-.portrait { position: relative; width: clamp(11rem, 24vw, 17rem); aspect-ratio: 1; isolation: isolate; }
-/* The SVG box is 1.4 times the photo, so the photo's edge sits at 71% of the mask radius
-   and 1.33 times the photo's radius at 95%, where the circuit has faded out completely. */
-.circuit {
-  position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; z-index: -1;
-  pointer-events: none; overflow: visible; opacity: 0; transition: opacity 1.4s ease;
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 71%, rgba(0, 0, 0, .62) 79%, rgba(0, 0, 0, .26) 87%, transparent 95%);
-          mask-image: radial-gradient(circle closest-side, #000 71%, rgba(0, 0, 0, .62) 79%, rgba(0, 0, 0, .26) 87%, transparent 95%);
-}
-.portrait.circuit-on .circuit { opacity: 1; }
-.circuit .trace, .circuit .via { fill: none; stroke: var(--circuit-trace); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.circuit .spark, .circuit .glow {
-  fill: none; stroke: var(--circuit-spark); stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 6 400; stroke-dashoffset: 6; opacity: 0;
-}
-.circuit .spark { stroke-width: 1.7; }
-.circuit .glow { stroke-width: 5; }
-@keyframes current { 0% { stroke-dashoffset: 6; } 64%, 100% { stroke-dashoffset: -100; } }
-@media (prefers-reduced-motion: no-preference) {
-  .portrait.circuit-on .circuit .spark { opacity: .95; animation: current var(--t) linear var(--w) infinite both; }
-  .portrait.circuit-on .circuit .glow { opacity: .3; animation: current var(--t) linear var(--w) infinite both; }
-}
+.portrait { position: relative; width: clamp(11rem, 24vw, 17rem); aspect-ratio: 1; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .portrait::before {
   content: ""; position: absolute; inset: -.9rem; border-radius: 50%;
@@ -258,7 +234,25 @@ li { list-style: none; }
 
 /* ---------- sections ---------- */
 .section { padding-block: clamp(3.5rem, 8vw, 6.5rem); scroll-margin-top: 4rem; }
-.section + .section { border-top: 1px solid var(--line); }
+.section + .section { border-top: 1px solid var(--line); position: relative; }
+.section + .section::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; opacity: .6;
+  background: linear-gradient(90deg, transparent, var(--circuit-spark) 88%, transparent) no-repeat -240px 0 / 240px 100%;
+}
+.section + .section:nth-of-type(even)::before {
+  background-image: linear-gradient(270deg, transparent, var(--circuit-spark) 88%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .section + .section::before { animation: wire-east 12s linear infinite; }
+  .section + .section:nth-of-type(even)::before { animation-name: wire-west; }
+  #journey::before { animation-delay: 2.6s; }
+  #projects::before { animation-delay: 3.5s; }
+  #skills::before { animation-delay: 4.4s; }
+  #credentials::before { animation-delay: 5.3s; }
+  #contact::before { animation-delay: 6.2s; }
+  @keyframes wire-east { 0% { background-position: -240px 0; } 26%, 100% { background-position: calc(100% + 240px) 0; } }
+  @keyframes wire-west { 0% { background-position: calc(100% + 240px) 0; } 26%, 100% { background-position: -240px 0; } }
+}
 .section-grid { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4.5rem); }
 .section h2 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); }
 .section-note { margin-top: .9rem; color: var(--muted); font-size: 1rem; max-width: 22rem; }
@@ -406,7 +400,6 @@ textarea { min-height: 9rem; resize: vertical; }
 .site-footer ul { display: flex; gap: 1.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .circuit .spark, .circuit .glow { animation: none !important; opacity: 0 !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
@@ -443,6 +436,7 @@ textarea { min-height: 9rem; resize: vertical; }
 <main id="main">
 
   <section class="hero" aria-label="Introduction">
+    <canvas id="hero-circuit" aria-hidden="true"></canvas>
     <canvas id="hero-strands" aria-hidden="true"></canvas>
     <div class="wrap">
       <div>
@@ -551,7 +545,7 @@ textarea { min-height: 9rem; resize: vertical; }
         </article>
         <article class="project" data-reveal="pop">
           <h3>Income prediction model</h3>
-          <p class="where">AI and ML internship, TechieNest Pvt. Ltd., 2023</p>
+          <p class="where">AI and ML internship, TechieNest Pvt. Ltd.</p>
           <p>Built an income prediction model using an artificial neural network, Python, web scraping and regression techniques.</p>
           <ul class="tags"><li>Python</li><li>ANN</li><li>Web scraping</li><li>Regression</li></ul>
         </article>
@@ -593,16 +587,16 @@ textarea { min-height: 9rem; resize: vertical; }
 
   <section class="section" id="credentials">
     <div class="wrap section-grid">
-      <div><h2 data-reveal="left">Certifications and achievements</h2></div>
+      <div><h2 data-reveal="left">Credentials</h2></div>
       <div>
         <div class="cred-block">
           <h3 class="sub-head" data-reveal>Certifications</h3>
           <ul class="cred-list">
-            <li data-reveal><div class="name">Career Essentials in Data Analysis</div><div class="by">Microsoft and LinkedIn</div><a class="proof" href="certificate-career-essentials-data-analysis.pdf" target="_blank" rel="noopener" data-img="certificate-career-essentials-data-analysis.jpg" data-w="1600" data-h="1237" data-title="Career Essentials in Data Analysis by Microsoft and LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
+            <li data-reveal><div class="name">Career Essentials in Data Analysis</div><div class="by">Microsoft and LinkedIn, November 2026</div><a class="proof" href="certificate-career-essentials-data-analysis.pdf" target="_blank" rel="noopener" data-img="certificate-career-essentials-data-analysis.jpg" data-w="1600" data-h="1237" data-title="Career Essentials in Data Analysis by Microsoft and LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
             <li data-reveal><div class="name">Data Science for Engineers</div><div class="by">NPTEL, IIT Madras</div></li>
-            <li data-reveal><div class="name">Corporate Finance Foundations Professional Certificate</div><div class="by">CFI, via LinkedIn Learning</div><a class="proof" href="certificate-cfi-corporate-finance-foundations.pdf" target="_blank" rel="noopener" data-img="certificate-cfi-corporate-finance-foundations.jpg" data-w="1600" data-h="1237" data-title="CFI Corporate Finance Foundations Professional Certificate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
-            <li data-reveal><div class="name">Agile Business Analysis</div><div class="by">LinkedIn Learning</div><a class="proof" href="certificate-agile-business-analysis.pdf" target="_blank" rel="noopener" data-img="certificate-agile-business-analysis.jpg" data-w="1600" data-h="1237" data-title="Agile Business Analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
-            <li class="cred-wide" data-reveal><div class="name">AI Literacy and Prompt Engineering eLearning Program</div><div class="by">EY (Ernst &amp; Young Associates LLP), 12 courses</div><a class="proof" href="certificates-ey-ai-elearning.pdf" target="_blank" rel="noopener" data-group="ey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificates</a>
+            <li data-reveal><div class="name">Corporate Finance Foundations Professional Certificate</div><div class="by">CFI, via LinkedIn Learning, October 2026</div><a class="proof" href="certificate-cfi-corporate-finance-foundations.pdf" target="_blank" rel="noopener" data-img="certificate-cfi-corporate-finance-foundations.jpg" data-w="1600" data-h="1237" data-title="CFI Corporate Finance Foundations Professional Certificate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
+            <li data-reveal><div class="name">Agile Business Analysis</div><div class="by">LinkedIn Learning, October 2026</div><a class="proof" href="certificate-agile-business-analysis.pdf" target="_blank" rel="noopener" data-img="certificate-agile-business-analysis.jpg" data-w="1600" data-h="1237" data-title="Agile Business Analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
+            <li class="cred-wide" data-reveal><div class="name">AI Literacy and Prompt Engineering eLearning Program</div><div class="by">EY (Ernst &amp; Young Associates LLP), 12 courses, September to November 2026</div><a class="proof" href="certificates-ey-ai-elearning.pdf" target="_blank" rel="noopener" data-group="ey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificates</a>
               <ol class="course-list">
                 <li><a class="course" href="certificates-ey-ai-elearning.pdf#page=1" target="_blank" rel="noopener" data-group="ey" data-img="certificate-ey-ai-literacy-essentials.jpg" data-w="1600" data-h="1131" data-title="AI Literacy Essentials, EY">AI Literacy Essentials</a></li>
                 <li><a class="course" href="certificates-ey-ai-elearning.pdf#page=2" target="_blank" rel="noopener" data-group="ey" data-img="certificate-ey-ai-for-productivity.jpg" data-w="1600" data-h="1131" data-title="AI for Productivity, EY">AI for Productivity</a></li>
@@ -619,9 +613,12 @@ textarea { min-height: 9rem; resize: vertical; }
               </ol>
             </li>
             <li data-reveal><div class="name">Business Finance: Introduction to Financial Modeling</div><div class="by">LinkedIn Learning</div></li>
+            <li data-reveal><div class="name">Getting Started as a Business Analyst</div><div class="by">LinkedIn Learning, November 2026</div></li>
+            <li data-reveal><div class="name">Complete Guide to Generative AI for Data Analysis and Data Science</div><div class="by">LinkedIn Learning, November 2026</div></li>
+            <li data-reveal><div class="name">Advance as a Digital Marketing Specialist</div><div class="by">LinkedIn Learning, November 2026</div></li>
             <li data-reveal><div class="name">AI and ML Internship</div><div class="by">TechieNest Pvt. Ltd.</div></li>
-            <li data-reveal><div class="name">Kaushal Internship: Introduction to Power Industry</div><div class="by">BHEL, Transmission Business Group</div><a class="proof" href="certificate-bhel-introduction-to-power-industry.pdf" target="_blank" rel="noopener" data-img="certificate-bhel-introduction-to-power-industry.jpg" data-w="1600" data-h="1132" data-title="Kaushal Internship: Introduction to Power Industry, BHEL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
-            <li data-reveal><div class="name">The Practical Marketeer</div><div class="by">Saurabh Bajaj</div></li>
+            <li data-reveal><div class="name">Kaushal Internship: Introduction to Power Industry</div><div class="by">BHEL, Transmission Business Group, October 2021</div><a class="proof" href="certificate-bhel-introduction-to-power-industry.pdf" target="_blank" rel="noopener" data-img="certificate-bhel-introduction-to-power-industry.jpg" data-w="1600" data-h="1132" data-title="Kaushal Internship: Introduction to Power Industry, BHEL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>View certificate</a></li>
+            <li data-reveal><div class="name">The Practical Marketeer</div><div class="by">Saurabh Bajaj, August 2026</div></li>
             <li data-reveal><div class="name">Letter of Recommendation</div><div class="by">CSIR–NIScPR</div></li>
           </ul>
         </div>
@@ -840,88 +837,358 @@ textarea { min-height: 9rem; resize: vertical; }
     setTimeout(arm, 900);
   }
 
-  /* ----- circuit around the photo: traces run out from its centre, current flows outward ----- */
+  /* ----- circuit: a board routed outward from the photo, on a 45-degree grid like real copper.
+     A trace shows only while current runs along it. Pulses start under the photo, split at
+     junctions and die out at vias; the hero text and buttons are routed around. ----- */
   (function () {
-    var portrait = document.querySelector('.portrait');
-    if (!portrait) return;
-    var NS = 'http://www.w3.org/2000/svg';
-    var seed = 20261202;
+    var hero = document.querySelector('.hero');
+    var portrait = hero && hero.querySelector('.portrait');
+    var canvas = document.getElementById('hero-circuit');
+    if (!portrait || !canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    var W = 0, H = 0, U = 10, cx = 0, cy = 0, R = 0, built = false;
+    var roots = [], bundles = [], traces = [], pulses = [], flashes = [], queue = [];
+    var rgb = '143, 208, 255', raf = 0, last = 0, live = false, inView = true, nextIdle = 0, lastBurst = 0;
+    var seed = 1;
     function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    function el(name, attrs, parent) {
-      var n = document.createElementNS(NS, name);
-      for (var k in attrs) n.setAttribute(k, attrs[k]);
-      if (parent) parent.appendChild(n);
-      return n;
-    }
-    function pt(x, y) { return x.toFixed(2) + ' ' + y.toFixed(2); }
-    /* units: the photo's radius is 100, the box reaches 140 */
-    var svg = el('svg', { 'class': 'circuit', viewBox: '-140 -140 280 280', 'aria-hidden': 'true', focusable: 'false' });
-    var traces = el('g', {}, svg), sparks = el('g', {}, svg);
-    /* bundles of parallel traces that leave the photo, turn 45 degrees together and end in
-       staggered pads, with single traces between them, like copper on a circuit board */
-    function add(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k]; }
-    function offset(pts, d) {                     /* shift a polyline sideways, keeping its corners sharp */
-      var segs = [];
-      for (var i = 0; i < pts.length - 1; i++) {
-        var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], L = Math.hypot(dx, dy);
-        var dir = [dx / L, dy / L], n = [-dir[1], dir[0]];
-        segs.push({ a: add(pts[i], n, d), b: add(pts[i + 1], n, d), dir: dir });
+    function gap(a, b) { var g = ((a - b) % 8 + 8) % 8; return g > 4 ? 8 - g : g; }
+
+    /* where the hero's words and buttons are, so no trace runs under them */
+    function obstacles(hr) {
+      var out = [], pad = 10;
+      function shift(node) {              /* undo entrance transforms that may still be running */
+        var dx = 0, dy = 0;
+        for (var n = node; n && n !== hero; n = n.parentElement) {
+          var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(n).transform || '');
+          if (m) { var v = m[1].split(','); dx += parseFloat(v[4]) || 0; dy += parseFloat(v[5]) || 0; }
+        }
+        return [dx, dy];
       }
-      var out = [segs[0].a];
-      for (var j = 1; j < segs.length; j++) {
-        var s1 = segs[j - 1], s2 = segs[j];
-        var cr = s1.dir[0] * s2.dir[1] - s1.dir[1] * s2.dir[0];
-        var t = ((s2.a[0] - s1.a[0]) * s2.dir[1] - (s2.a[1] - s1.a[1]) * s2.dir[0]) / cr;
-        out.push(add(s1.a, s1.dir, t));
+      function add(rects, node) {
+        var sh = shift(node);
+        for (var k = 0; k < rects.length; k++) {
+          var r = rects[k];
+          if (r.width < 2 || r.height < 2) continue;
+          out.push([r.left - hr.left - sh[0] - pad, r.top - hr.top - sh[1] - pad, r.right - hr.left - sh[0] + pad, r.bottom - hr.top - sh[1] + pad]);
+        }
       }
-      out.push(segs[segs.length - 1].b);
+      Array.prototype.forEach.call(hero.querySelectorAll('.hello, h1 .line, .lede'), function (el) {
+        var range = document.createRange(); range.selectNodeContents(el); add(range.getClientRects(), el);
+      });
+      Array.prototype.forEach.call(hero.querySelectorAll('.btn'), function (el) { add([el.getBoundingClientRect()], el); });
       return out;
     }
-    function draw(pts, endR, pad) {
-      var u = pts.u, last = pts[pts.length - 2];
-      pts[pts.length - 1] = add(last, u, endR - (last[0] * u[0] + last[1] * u[1]));
-      var d = 'M' + pts.map(function (q) { return pt(q[0], q[1]); }).join('L');
-      el('path', { 'class': 'trace', d: d }, traces);
-      var e = pts[pts.length - 1];
-      if (pad) el('circle', { 'class': 'via', cx: e[0].toFixed(2), cy: e[1].toFixed(2), r: 1.7 }, traces);
-      var timing = '--t:' + (3.6 + rnd() * 1.8).toFixed(2) + 's;--w:' + (rnd() * 4.2).toFixed(2) + 's';
-      el('path', { 'class': 'glow', d: d, pathLength: 100, style: timing }, sparks);
-      el('path', { 'class': 'spark', d: d, pathLength: 100, style: timing }, sparks);
-    }
-    var B = 10, turn0 = rnd() * Math.PI * 2;
-    for (var i = 0; i < B; i++) {
-      var a = turn0 + (i + (rnd() - .5) * .25) / B * Math.PI * 2;
-      var u = [Math.cos(a), Math.sin(a)], tg = [-u[1], u[0]], side = rnd() < .5 ? -1 : 1;
-      var r1 = 102 + rnd() * 4, L = 7 + rnd() * 4;
-      var diag = [(u[0] + side * tg[0]) / Math.SQRT2, (u[1] + side * tg[1]) / Math.SQRT2];
-      var p1 = [u[0] * r1, u[1] * r1], p2 = add(p1, diag, L);
-      var centre = [[u[0] * 50, u[1] * 50], p1, p2, add(p2, u, 30)];
-      var n = rnd() < .45 ? 2 : 3, gap = 3.4;
-      for (var k = 0; k < n; k++) {
-        var off = (k - (n - 1) / 2) * gap, line = offset(centre, off);
-        line.u = u;
-        var middle = n === 3 ? k === 1 : k === 0;
-        draw(line, middle ? 150 : 117 + rnd() * 12, !middle);
-      }
-      /* a single trace in the gap before the next bundle */
-      var b = a + Math.PI / B * (.85 + rnd() * .3), ub = [Math.cos(b), Math.sin(b)];
-      var single = [[ub[0] * 50, ub[1] * 50], [ub[0] * 104, ub[1] * 104], [0, 0]];
-      single.u = ub;
-      draw(single, 112 + rnd() * 14, true);
-    }
-    portrait.insertBefore(svg, portrait.firstChild);
 
-    function on() { portrait.classList.add('circuit-on'); }
-    if (reduceMotion || !('IntersectionObserver' in window)) { on(); return; }
-    portrait.addEventListener('transitionend', function (e) {
-      if (e.target === portrait && e.propertyName === 'transform' && portrait.classList.contains('is-in')) on();
+    function build() {
+      var hr = hero.getBoundingClientRect();
+      W = Math.round(hr.width); H = Math.round(hr.height);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      R = portrait.offsetWidth / 2; cx = portrait.offsetLeft + R; cy = portrait.offsetTop + R;
+      for (var n = portrait.offsetParent; n && n !== hero; n = n.offsetParent) { cx += n.offsetLeft; cy += n.offsetTop; }
+      U = W < 600 ? 8 : 10;
+      seed = 20261202; roots = []; bundles = []; traces = []; pulses = []; flashes = []; queue = [];
+
+      /* lattice, measured in grid steps from the photo's centre */
+      var i0 = -Math.floor(cx / U), i1 = Math.floor((W - cx) / U), j0 = -Math.floor(cy / U), j1 = Math.floor((H - cy) / U);
+      var cols = i1 - i0 + 1, occ = new Uint8Array(cols * (j1 - j0 + 1)), cross = {};
+      function at(i, j) { return (j - j0) * cols + (i - i0); }
+      function inside(i, j) { return i >= i0 && i <= i1 && j >= j0 && j <= j1; }
+      obstacles(hr).forEach(function (b) {
+        var a0 = Math.max(i0, Math.floor((b[0] - cx) / U)), a1 = Math.min(i1, Math.ceil((b[2] - cx) / U));
+        var c0 = Math.max(j0, Math.floor((b[1] - cy) / U)), c1 = Math.min(j1, Math.ceil((b[3] - cy) / U));
+        for (var j = c0; j <= c1; j++) for (var i = a0; i <= a1; i++) occ[at(i, j)] = 2;
+      });
+      function state(i, j, pi, pj, launching) {            /* 0 free, 1 taken, 2 off the board */
+        if (!inside(i, j)) return 2;
+        if (occ[at(i, j)]) return 1;
+        if (!launching && Math.hypot(i, j) * U < R + 8) return 1;
+        if (i !== pi && j !== pj && cross[Math.min(i, pi) + ',' + Math.min(j, pj)]) return 1;
+        return 0;
+      }
+      function take(i, j, pi, pj) {
+        occ[at(i, j)] = 1;
+        if (i !== pi && j !== pj) cross[Math.min(i, pi) + ',' + Math.min(j, pj)] = 1;
+      }
+      function clear(i, j) { return Math.hypot(i, j) * U >= R + 8; }
+
+      /* one trace: straight legs joined by 45-degree turns, heading outward, never crossing another */
+      function grow(i, j, d, home, budget, depth, isRoot) {
+        var nodes = [[i, j]], moves = [], forks = [], steps = 0, end = 'via', out = !isRoot;
+        var leg = isRoot ? 999 : 2 + Math.floor(rnd() * 5);
+        while (true) {
+          var dx = DIRS[d][0], dy = DIRS[d][1], moved = 0, st = 0;
+          while (moved < leg && steps < budget) {
+            st = state(i + dx, j + dy, i, j, !out);
+            if (st) break;
+            take(i + dx, j + dy, i, j); i += dx; j += dy; moved++; steps++;
+            if (!out && clear(i, j)) { out = true; leg = moved + 1 + Math.floor(rnd() * 5); }
+          }
+          if (moved) { nodes.push([i, j]); moves.push([d, moved]); }
+          if (st === 2) { nodes.push([i + dx, j + dy]); end = 'edge'; break; }
+          if (steps >= budget || !out) break;
+          var turn = rnd() < .5 ? 1 : -1, cand, pick = -1;
+          var back = (d + (((home - d) % 8 + 8) % 8 <= 4 ? 1 : -1) + 8) % 8;      /* one 45-degree step towards home */
+          if (st === 1) cand = [d + turn, d - turn];
+          else if (d !== home) cand = rnd() < .62 ? [back, d] : [d, back];
+          else cand = rnd() < .72 ? [d + turn, d - turn, d] : [d, d + turn];
+          for (var c = 0; c < cand.length && pick < 0; c++) {
+            var nd = (cand[c] + 8) % 8;
+            if (gap(nd, home) <= 2 && (st === 1 || gap(nd, home) <= 1) && !state(i + DIRS[nd][0], j + DIRS[nd][1], i, j, false)) pick = nd;
+          }
+          /* walled in ahead: step back one, cut the corner at 45 degrees and run along the wall */
+          for (var w = 0; st === 1 && pick < 0 && moved > 1 && w < 2; w++) {
+            var sgn = w ? -turn : turn, mid = (d + sgn + 8) % 8, far = (d + 2 * sgn + 8) % 8;
+            if (gap(far, home) > 2) continue;
+            var bi = i - dx, bj = j - dy, ci = bi + DIRS[mid][0], cj = bj + DIRS[mid][1];
+            if (state(ci, cj, bi, bj, false) || state(ci + DIRS[far][0], cj + DIRS[far][1], ci, cj, false)) continue;
+            occ[at(i, j)] = 0; nodes[nodes.length - 1] = [bi, bj]; moves[moves.length - 1][1]--;
+            take(ci, cj, bi, bj); nodes.push([ci, cj]); moves.push([mid, 1]);
+            i = ci; j = cj; steps++; moved = 1; pick = far;
+          }
+          if (pick < 0) break;
+          if (depth < 2 && moved && rnd() < .34) {
+            var side = [pick + 2 * turn, pick - 2 * turn, d];
+            for (var f = 0; f < side.length; f++) {
+              var fd = (side[f] + 8) % 8;
+              if (fd !== pick && gap(fd, home) <= 2 && !state(i + DIRS[fd][0], j + DIRS[fd][1], i, j, false)) { forks.push({ k: nodes.length - 1, d: fd }); break; }
+            }
+          }
+          d = pick; leg = 2 + Math.floor(rnd() * 7);
+        }
+        return { nodes: nodes, moves: moves, forks: forks, end: end, steps: steps };
+      }
+      /* a bundle mate: the same route as its leader, one track over */
+      function follow(i, j, moves, limit) {
+        var nodes = [[i, j]], steps = 0, end = 'via', out = false;
+        for (var m = 0; m < moves.length && steps < limit; m++) {
+          var dx = DIRS[moves[m][0]][0], dy = DIRS[moves[m][0]][1], moved = 0, st = 0;
+          while (moved < moves[m][1] && steps < limit) {
+            st = state(i + dx, j + dy, i, j, !out);
+            if (st) break;
+            take(i + dx, j + dy, i, j); i += dx; j += dy; moved++; steps++;
+            if (!out && clear(i, j)) out = true;
+          }
+          if (moved) nodes.push([i, j]);
+          if (st === 2) { nodes.push([i + dx, j + dy]); end = 'edge'; }
+          if (st) break;
+        }
+        return { nodes: nodes, forks: [], end: end, steps: steps };
+      }
+      function make(g) {
+        var p = g.nodes.map(function (q) { return [cx + q[0] * U, cy + q[1] * U]; }), cum = [0];
+        for (var k = 1; k < p.length; k++) cum.push(cum[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+        var tr = { p: p, cum: cum, len: cum[cum.length - 1], via: g.end === 'via', kids: [] };
+        traces.push(tr);
+        return tr;
+      }
+      function finish(g, depth) {
+        var tr = make(g);
+        g.forks.forEach(function (fk) {
+          var q = g.nodes[fk.k], child = grow(q[0], q[1], fk.d, fk.d, 4 + Math.floor(rnd() * 15), depth + 1, false);
+          if (child.steps > 1) tr.kids.push({ t: finish(child, depth + 1), at: tr.cum[fk.k] });
+        });
+        return tr;
+      }
+
+      /* tracks leave the photo in all eight directions, singly and in bundles */
+      var pending = [];
+      for (var h = 0; h < 8; h++) {
+        var dx = DIRS[h][0], dy = DIRS[h][1], px = -dy, py = dx;
+        var m = Math.floor(R * .4 / (U * Math.hypot(px, py))), k = -m;
+        var start = function (line) {                 /* the last grid point still under the photo */
+          var n = 0;
+          while (Math.hypot(line * px + (n + 1) * dx, line * py + (n + 1) * dy) * U < R - 2) n++;
+          var i = line * px + n * dx, j = line * py + n * dy;
+          if (!inside(i, j) || occ[at(i, j)]) return null;
+          return { i: i, j: j, n: n };
+        };
+        while (k <= m) {
+          var roll = rnd(), size = roll < .5 ? 2 + Math.floor(rnd() * 3) : roll < .82 ? 1 : 0;
+          if (!size) { k++; continue; }
+          var lead = start(k);
+          if (lead) {
+            occ[at(lead.i, lead.j)] = 1;
+            var budget = rnd() < .34 ? 400 : 8 + Math.floor(rnd() * 26);
+            var g = grow(lead.i, lead.j, h, h, budget, 0, true), group = [];
+            if (g.steps > 2) {
+              pending.push({ g: g, group: group });
+              for (var b = 1; b < size && k + b <= m; b++) {
+                var mate = start(k + b);
+                if (!mate) break;
+                occ[at(mate.i, mate.j)] = 1;
+                var moves = g.moves.map(function (mv) { return mv.slice(); });
+                moves[0][1] += lead.n - mate.n;
+                if (moves[0][1] < 1) break;
+                var fg = follow(mate.i, mate.j, moves, Math.round(g.steps * (.35 + .65 * rnd())));
+                if (fg.steps > 2) pending.push({ g: fg, group: group });
+              }
+            }
+          }
+          k += size + 1 + Math.floor(rnd() * 2);
+        }
+      }
+      /* branches are routed last so the main tracks get the room first */
+      pending.forEach(function (it) { var tr = finish(it.g, 0); roots.push(tr); it.group.push(tr); if (it.group.length === 1) bundles.push(it.group); });
+      built = true;
+    }
+
+    function fade(x, y) {                               /* strongest near the photo, faint far away */
+      var d = Math.hypot(x - cx, y - cy) / R;
+      return d < 1.5 ? 1 : Math.max(.42, 1 - (d - 1.5) * .3);
+    }
+    function point(tr, seg, s) {
+      var a = tr.p[seg - 1], b = tr.p[seg], t = (s - tr.cum[seg - 1]) / (tr.cum[seg] - tr.cum[seg - 1]);
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    function segAt(tr, s) { var seg = 1; while (seg < tr.p.length - 1 && tr.cum[seg] <= s) seg++; return seg; }
+    function pulse(tr, head, o) { return { tr: tr, head: head, v: o.v, trail: o.trail, gain: o.gain, fork: o.fork }; }
+
+    function drawPulse(pu) {
+      var tr = pu.tr, s0 = Math.max(0, pu.head - pu.trail), s1 = Math.min(tr.len, pu.head);
+      if (s1 <= s0) return;
+      var seg = segAt(tr, s0), s = s0, a = point(tr, seg, s);
+      while (s < s1) {
+        var e = Math.min(s1, tr.cum[seg], s + 7), b = point(tr, seg, e);
+        var f = 1 - (pu.head - (s + e) / 2) / pu.trail;
+        var alpha = pu.gain * f * f * fade((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        if (alpha > .012) {
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+          ctx.globalAlpha = alpha * .17; ctx.lineWidth = 5; ctx.stroke();
+          ctx.globalAlpha = Math.min(1, alpha * .9); ctx.lineWidth = 1.3; ctx.stroke();
+        }
+        s = e; a = b;
+        if (e >= tr.cum[seg] && seg < tr.p.length - 1) seg++;
+      }
+      if (pu.head <= tr.len) {                         /* the bright head of the pulse */
+        var g = pu.gain * fade(a[0], a[1]);
+        ctx.globalAlpha = g * .16; ctx.beginPath(); ctx.arc(a[0], a[1], 5.5, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = Math.min(1, g); ctx.beginPath(); ctx.arc(a[0], a[1], 1.7, 0, 6.2832); ctx.fill();
+      }
+    }
+
+    function frame(now) {
+      raf = 0;
+      var dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      for (var q = queue.length - 1; q >= 0; q--) if ((queue[q].wait -= dt) <= 0) { pulses.push(queue[q].p); queue.splice(q, 1); }
+      if (live && (nextIdle -= dt) <= 0) { idle(); nextIdle = .3 + Math.random() * .6; }
+      if (live && now - lastBurst > 9500) burst(.55);       /* a softer wave every so often */
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'butt'; ctx.strokeStyle = ctx.fillStyle = 'rgb(' + rgb + ')';
+      for (var n = pulses.length - 1; n >= 0; n--) {
+        var pu = pulses[n], tr = pu.tr, prev = pu.head;
+        pu.head += pu.v * dt;
+        for (var k = 0; k < tr.kids.length; k++) {
+          var kid = tr.kids[k];
+          if (kid.at > prev && kid.at <= pu.head && Math.random() < pu.fork) {
+            pulses.push(pulse(kid.t, pu.head - kid.at, pu));
+            flashes.push({ x: kid.t.p[0][0], y: kid.t.p[0][1], age: 0, life: .5, gain: pu.gain, ring: false });
+          }
+        }
+        if (prev < tr.len && pu.head >= tr.len && tr.via) {
+          var e = tr.p[tr.p.length - 1];
+          flashes.push({ x: e[0], y: e[1], age: 0, life: 1.1, gain: pu.gain, ring: true });
+        }
+        if (pu.head - pu.trail > tr.len) { pulses.splice(n, 1); continue; }
+        drawPulse(pu);
+      }
+      for (var m = flashes.length - 1; m >= 0; m--) {
+        var fl = flashes[m];
+        fl.age += dt;
+        if (fl.age >= fl.life) { flashes.splice(m, 1); continue; }
+        var left = 1 - fl.age / fl.life, al = fl.gain * left * left * fade(fl.x, fl.y);
+        if (fl.ring) {
+          ctx.globalAlpha = al * .9; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(fl.x, fl.y, 3.1, 0, 6.2832); ctx.stroke();
+          ctx.globalAlpha = al * .18; ctx.beginPath(); ctx.arc(fl.x, fl.y, 6.5, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = al; ctx.beginPath(); ctx.arc(fl.x, fl.y, 1.1, 0, 6.2832); ctx.fill();
+        } else {
+          ctx.globalAlpha = al * .9; ctx.beginPath(); ctx.arc(fl.x, fl.y, 1.9, 0, 6.2832); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      kick();
+    }
+    function kick() {
+      if (raf || !inView || document.hidden) return;
+      if (!(live || pulses.length || queue.length || flashes.length)) return;
+      if (!last || performance.now() - last > 200) last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    /* power on: every track fires at once, a wave that shows the whole board for a moment */
+    function burst(gain) {
+      lastBurst = performance.now();
+      roots.forEach(function (tr) {
+        queue.push({ wait: Math.random() * .28, p: pulse(tr, 0, { v: 400 + Math.random() * 90, trail: 310, gain: gain, fork: 1 }) });
+      });
+      nextIdle = 1.6;
+      kick();
+    }
+    /* afterwards: now and then one track, or one bundle together like a data bus */
+    function idle() {
+      if (!bundles.length) return;
+      var group = bundles[Math.floor(Math.random() * bundles.length)];
+      var v = 210 + Math.random() * 90, n = Math.random() < .45 ? group.length : 1, from = Math.floor(Math.random() * group.length);
+      for (var k = 0; k < n; k++) {
+        queue.push({ wait: k * .09, p: pulse(group[(from + k) % group.length], 0, { v: v, trail: 150 + Math.random() * 50, gain: .8, fork: .75 }) });
+      }
+    }
+    /* for visitors who turn motion off: the tracks nearest the photo, drawn once and left still */
+    function still() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = ctx.fillStyle = 'rgb(' + rgb + ')';
+      traces.forEach(function (tr) {
+        for (var k = 1; k < tr.p.length; k++) {
+          var a = tr.p[k - 1], b = tr.p[k], d = Math.hypot((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy) / R;
+          var al = .3 * Math.max(0, Math.min(1, 1 - (d - 1.05) / 1.1));
+          if (al < .01) continue;
+          ctx.globalAlpha = al; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          if (tr.via && k === tr.p.length - 1) { ctx.beginPath(); ctx.arc(b[0], b[1], 2.6, 0, 6.2832); ctx.stroke(); }
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+    function recolor() {
+      var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(getComputedStyle(root).getPropertyValue('--circuit-spark').trim());
+      if (m) rgb = parseInt(m[1], 16) + ', ' + parseInt(m[2], 16) + ', ' + parseInt(m[3], 16);
+      if (built && reduceMotion) still();
+    }
+    strandFields.push({ recolor: recolor });
+    recolor();
+
+    function on() {
+      if (!built) build();
+      if (reduceMotion) { still(); return; }
+      live = true; burst(1);
+    }
+    function off() { live = false; }
+    var resizeTimer = 0;
+    function rebuild() {
+      if (!built) return;
+      build();
+      if (reduceMotion) still(); else kick();
+    }
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (built && (Math.round(hero.offsetWidth) !== W || Math.round(hero.offsetHeight) !== H)) rebuild(); }, 250);
     });
-    new MutationObserver(function () {
-      /* only touch the class when it would change: classList.remove always writes the attribute,
-         which would wake this observer again and never stop */
-      if (!portrait.classList.contains('is-in') && portrait.classList.contains('circuit-on')) portrait.classList.remove('circuit-on');
-    }).observe(portrait, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(function () { if (!/\bjs\b/.test(root.className)) on(); }, 3300);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
+
+    if (reduceMotion || !('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function (items) { inView = items[items.length - 1].isIntersecting; kick(); }).observe(hero);
+    document.addEventListener('visibilitychange', kick);
+    /* the photo finishing its entrance switches the board on; leaving the screen switches it off */
+    portrait.addEventListener('transitionend', function (e) {
+      if (e.target === portrait && e.propertyName === 'transform' && portrait.classList.contains('is-in') && !live) on();
+    });
+    new MutationObserver(function () { if (!portrait.classList.contains('is-in')) off(); })
+      .observe(portrait, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(function () { if (!live && !/\bjs\b/.test(root.className)) on(); }, 3300);
+    /* pointing at the photo, or tapping it, sends a fresh wave */
+    function again() { if (live && performance.now() - lastBurst > 1800) burst(.95); }
+    portrait.addEventListener('pointerenter', again);
+    portrait.addEventListener('click', again);
   })();
 
   /* ----- strands: scattered readings that settle into one line ----- */
