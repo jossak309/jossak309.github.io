@@ -19,23 +19,24 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c2226'/%3E%3Cpath d='M8 44c10-14 16 6 26-6s14-10 22-10' fill='none' stroke='%23f3b33d' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: left-aligned editorial column on a peacock-ink ground (mist blue with navy ink in the light theme); one moving thing,
+/* Layout idea: left-aligned editorial column on a peacock-ink ground (warm ivory with deep teal ink in the light theme); one moving thing,
    a band of strands that starts scattered and converges, echoed in the timeline line. */
 :root {
-  --bg: #f2f5f9;            /* mist blue */
-  --surface: #ffffff;
-  --text: #10233b;          /* navy ink */
-  --muted: #4b5c72;
-  --line: rgba(16, 35, 59, .15);
+  --bg: #f6f2ea;            /* warm ivory */
+  --surface: #fffdf9;
+  --text: #16282d;          /* deep teal ink */
+  --muted: #55646a;
+  --line: rgba(22, 40, 45, .16);
   --accent: #f3b33d;        /* marigold, used as a fill */
   --accent-ink: #8a4f00;    /* marigold as readable text */
-  --on-accent: #10233b;
-  --strand-b: #1f6f8c;
-  --circuit-spark: #2c6fd1;
+  --on-accent: #16282d;
+  --strand-b: #1f7f86;
+  --circuit-spark: #2a78c8;
   --font-display: "Young Serif", "Iowan Old Style", Georgia, serif;
-  --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;     /* figures are tabular */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;   /* metric tags only */
   --wrap: 68rem;
   --gutter: clamp(1.1rem, 4vw, 2.5rem);
   color-scheme: light;
@@ -76,6 +77,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
+  font-variant-numeric: tabular-nums lining-nums;
   font-size: 1.0625rem;
   line-height: 1.6;
   transition: background-color .4s ease, color .4s ease;
@@ -261,7 +263,7 @@ li { list-style: none; }
 
 .facts { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 0 2.5rem; max-width: 46rem; }
 .facts div { padding-block: 1rem; border-top: 1px solid var(--line); }
-.facts dt { font-size: .9rem; color: var(--muted); }
+.facts dt { font-size: 1rem; color: var(--muted); }
 .facts dd { font-weight: 600; margin-top: .15rem; }
 
 /* ---------- timeline ---------- */
@@ -278,7 +280,7 @@ li { list-style: none; }
   transition: background-color .35s ease, border-color .35s ease, transform .35s ease;
 }
 .entry.is-reached::before { background: var(--accent); border-color: var(--accent); transform: scale(1.15); }
-.entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; font-size: .95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; font-size: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .kind { font-size: .8rem; font-weight: 600; padding: .12rem .6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); }
 .kind.work { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .entry h3 { font-size: 1.55rem; margin-top: .5rem; }
@@ -289,8 +291,8 @@ li { list-style: none; }
 .entry li strong { color: var(--text); font-weight: 600; }
 .figures { display: flex; flex-wrap: wrap; gap: 1rem 2.75rem; margin-top: 1.1rem; }
 .figures p { display: grid; gap: .35rem; max-width: 15rem; }
-.figures b { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 4.4vw, 2.9rem); line-height: 1; color: var(--accent-ink); }
-.figures span { font-size: .95rem; line-height: 1.4; color: var(--muted); }
+.figures b { font-family: var(--font-body); font-weight: 700; font-size: clamp(2.2rem, 4.4vw, 2.8rem); line-height: 1; letter-spacing: -.02em; color: var(--accent-ink); font-variant-numeric: tabular-nums lining-nums; }
+.figures span { font-size: 1rem; line-height: 1.4; color: var(--muted); }
 .schooling { margin-top: 2.75rem; padding-left: 2.25rem; color: var(--muted); font-size: 1rem; display: grid; gap: .3rem; max-width: 40rem; }
 .schooling strong { color: var(--text); font-weight: 600; }
 
@@ -298,12 +300,25 @@ li { list-style: none; }
 .projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .project { background: var(--surface); border-radius: 1.25rem; padding: 1.75rem; display: grid; gap: .7rem; align-content: start; transition: background-color .4s ease; }
 .project h3 { font-size: 1.45rem; }
-.project .where { font-size: .95rem; color: var(--accent-ink); font-weight: 600; }
+.project .where { font-size: 1rem; color: var(--accent-ink); font-weight: 600; }
 .project p { color: var(--muted); max-width: 42rem; }
 .project-video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .85rem; background: #000; margin-bottom: .55rem; box-shadow: 0 0 0 1px var(--line); }
 .project .proof { justify-self: start; }
+.project h4 { font-family: var(--font-body); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; color: var(--text); margin: .65rem 0 0; }
+.project h4 + p, .project h4 + .table-wrap { margin-top: -.3rem; }
+.project .byline { font-size: 1rem; }
+.table-wrap { overflow-x: auto; max-width: 42rem; }
+.results { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums lining-nums; }
+.results th, .results td { padding: .55rem .25rem .55rem 0; border-bottom: 1px solid var(--line); text-align: right; vertical-align: bottom; }
+.results th:first-child, .results td:first-child { text-align: left; padding-right: 1rem; }
+.results thead th { font-weight: 600; color: var(--muted); line-height: 1.3; }
+.results thead th span { display: block; font-weight: 400; }
+.results tbody th { font-weight: 500; color: var(--text); }
+.results tbody td { font-weight: 600; color: var(--text); white-space: nowrap; }
+.results .down { color: var(--accent-ink); }
+.tags.metric li { font-family: var(--font-mono); font-size: 1rem; font-weight: 500; letter-spacing: 0; border-radius: .4rem; background: color-mix(in srgb, var(--text) 6%, transparent); border-color: transparent; }
 .tags { display: flex; flex-wrap: wrap; gap: .45rem; }
-.tags li { font-size: .9rem; font-weight: 500; padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); }
+.tags li { font-size: 1rem; font-weight: 500; padding: .25rem .8rem; border-radius: 999px; border: 1px solid var(--line); }
 
 /* ---------- skills ---------- */
 .skill-groups { display: grid; }
@@ -319,16 +334,16 @@ li { list-style: none; }
 .cred-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 2.5rem; }
 .cred-list > li { padding-block: 1rem; border-top: 1px solid var(--line); }
 .cred-list .name { font-weight: 600; }
-.cred-list .by { color: var(--muted); font-size: .95rem; }
+.cred-list .by { color: var(--muted); font-size: 1rem; }
 .cred-list .cred-wide { grid-column: 1 / -1; }
 .course-list { margin-top: .85rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: .4rem 2.5rem; }
-.course-list li { position: relative; padding-left: 1.1rem; font-size: .95rem; }
+.course-list li { position: relative; padding-left: 1.1rem; font-size: 1rem; }
 .course-list li::before { content: ""; position: absolute; left: 0; top: .72em; width: .4rem; height: 2px; background: var(--accent-ink); }
 .course { color: var(--muted); text-decoration-color: var(--line); text-underline-offset: .25em; transition: color .2s ease, text-decoration-color .2s ease; }
 .course:hover { color: var(--text); text-decoration-color: var(--accent-ink); }
 .proof {
   display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem;
-  font-size: .92rem; font-weight: 600; color: var(--accent-ink);
+  font-size: 1rem; font-weight: 600; color: var(--accent-ink);
   text-decoration-thickness: 1px; text-underline-offset: .25em; transition: color .2s ease;
 }
 .proof:hover { color: var(--text); }
@@ -374,11 +389,11 @@ html:has(.viewer[open]) { overflow: hidden; }
 .direct { margin-top: 2rem; display: grid; gap: 1rem; }
 .direct a { text-decoration-color: var(--accent-ink); text-underline-offset: .25em; font-weight: 600; word-break: break-word; }
 .direct a:hover { color: var(--accent-ink); }
-.direct span { display: block; font-size: .9rem; color: var(--muted); }
+.direct span { display: block; font-size: 1rem; color: var(--muted); }
 form { display: grid; gap: 1.1rem; background: var(--surface); border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); transition: background-color .4s ease; }
 .field { display: grid; gap: .35rem; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.1rem; }
-label { font-size: .95rem; font-weight: 600; }
+label { font-size: 1rem; font-weight: 600; }
 input, textarea {
   font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: .7rem;
   padding: .8rem .95rem; width: 100%; transition: border-color .2s ease, background-color .4s ease;
@@ -388,12 +403,12 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-in
 textarea { min-height: 9rem; resize: vertical; }
 .hp { position: absolute; left: -9999px; }
 .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
-.form-status { font-size: .98rem; flex: 1 1 14rem; min-height: 1.5em; }
+.form-status { font-size: 1rem; flex: 1 1 14rem; min-height: 1.5em; }
 .form-status.ok { color: var(--strand-b); font-weight: 600; }
 .form-status.error { color: var(--accent-ink); font-weight: 600; }
 
 /* ---------- footer ---------- */
-.site-footer { border-top: 1px solid var(--line); padding-block: 1.75rem; font-size: .95rem; color: var(--muted); }
+.site-footer { border-top: 1px solid var(--line); padding-block: 1.75rem; font-size: 1rem; color: var(--muted); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; }
 .site-footer a { text-underline-offset: .25em; }
 .site-footer a:hover { color: var(--text); }
@@ -533,13 +548,41 @@ textarea { min-height: 9rem; resize: vertical; }
       <div><h2 data-reveal="left">Projects</h2></div>
       <div class="projects">
         <article class="project" data-reveal="pop">
+          <h3>Cost of capital and project value under a competitively bid tariff</h3>
+          <p class="where">Book chapter, under publication. Mittal School of Business, LPU</p>
+          <p class="byline">Sakshi Joshi, Glimina C Morais, Lovish, Sourav Gupta and Anurag Pahuja</p>
+          <h4>Problem</h4>
+          <p>Indian generating companies publish only consolidated accounts, so one power project can seldom be appraised from public data. JSW Energy's 240 MW Kutehr hydroelectric project is an exception: its accounts, loans, project report and bid tariff are all disclosed.</p>
+          <h4>Method</h4>
+          <p>Appraised the project twice with a discounted cash flow model, once at the cost planned in 2009 and once at the cost actually employed at commissioning in 2025, using only disclosed rates: 8.36% on debt, a 68.3% debt share and a 9.34% discount rate.</p>
+          <h4>Result</h4>
+          <div class="table-wrap">
+            <table class="results">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Planned cost <span>₹1,915 crore</span></th><th scope="col">Built cost <span>₹2,769 crore</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Net present value</th><td>₹319 crore</td><td class="down">−₹447 crore</td></tr>
+                <tr><th scope="row">Internal rate of return</th><td>11.45%</td><td class="down">7.21%</td></tr>
+                <tr><th scope="row">Equity return</th><td>19.4%</td><td class="down">8.4%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Business impact</h4>
+          <p>The project clears its hurdle on paper and misses it as built. The lost value traces to a tariff fixed in nominal rupees at ₹4.50 per kWh, which moved inflation risk onto the developer; a cost-plus tariff would have been ₹5.72 per kWh.</p>
+          <ul class="tags metric"><li>NPV</li><li>IRR</li><li>PI</li><li>DCF</li><li>Discounted payback</li><li>Cost of capital</li></ul>
+          <a class="proof" href="publication-kutehr-cost-of-capital-chapter-page-1.pdf" target="_blank" rel="noopener" data-img="publication-kutehr-cost-of-capital-chapter-page-1.jpg" data-w="1400" data-h="1980" data-kind="first page" data-title="Book chapter: Cost of capital and project value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Read the first page</a>
+        </article>
+        <article class="project" data-reveal="pop">
           <video class="project-video" controls preload="none" playsinline poster="project-radar-navigation-demo.jpg" width="854" height="480" aria-label="Demo video of the ultrasonic radar project">
             <source src="project-radar-navigation-demo.mp4" type="video/mp4">
           </video>
           <h3>Radar navigation using Arduino</h3>
           <p class="where">Major academic project, Banasthali Vidyapith, May 2022</p>
-          <p>Designed a 180° object detection system with ultrasonic sensors and an Arduino Uno, covering a 5 m range.</p>
-          <p>A servo sweeps the sensor from 0° to 180°. MATLAB reads each distance from the serial port and plots obstacles live, showing their position, distance, speed and rough shape.</p>
+          <h4>Problem</h4>
+          <p>An autonomous vehicle that relies on stored maps or GPS has nothing to steer by when either fails. It needs to sense what is around it.</p>
+          <h4>Method</h4>
+          <p>Designed a 180° object detection system with ultrasonic sensors and an Arduino Uno, covering a 5 m range. A servo sweeps the sensor from 0° to 180°, and MATLAB reads each distance from the serial port and plots obstacles live.</p>
+          <h4>Result</h4>
+          <p>A working radar that shows each obstacle's position, distance, speed and rough shape on screen.</p>
           <ul class="tags"><li>Arduino Uno</li><li>Ultrasonic sensors</li><li>Servo motor</li><li>MATLAB</li><li>180° detection</li></ul>
           <a class="proof" href="project-radar-navigation-slides.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18M4.5 4v10.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V4M12 15.5V20M8.5 20h7"/></svg>View project slides</a>
         </article>
@@ -666,12 +709,12 @@ textarea { min-height: 9rem; resize: vertical; }
   <div class="viewer-bar">
     <h2 id="viewer-title"></h2>
     <div class="viewer-nav" id="viewer-nav" hidden>
-      <button class="icon-btn" id="viewer-prev" type="button" aria-label="Previous certificate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" id="viewer-prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span id="viewer-count" aria-live="polite"></span>
-      <button class="icon-btn" id="viewer-next" type="button" aria-label="Next certificate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="icon-btn" id="viewer-next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <a id="viewer-pdf" href="#" target="_blank" rel="noopener">Open PDF</a>
-    <button class="icon-btn" id="viewer-close" type="button" aria-label="Close certificate">
+    <button class="icon-btn" id="viewer-close" type="button" aria-label="Close">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
@@ -1328,7 +1371,7 @@ textarea { min-height: 9rem; resize: vertical; }
     function showCert(a) {
       var title = a.getAttribute('data-title');
       viewerTitle.textContent = title;
-      viewerImg.alt = title + ', certificate awarded to Sakshi Joshi';
+      viewerImg.alt = title + ', ' + (a.getAttribute('data-kind') || 'certificate awarded to Sakshi Joshi');
       var w = +a.getAttribute('data-w') || 1600, h = +a.getAttribute('data-h') || 1237;
       viewerImg.width = w; viewerImg.height = h;
       viewer.classList.toggle('is-portrait', h > w);
